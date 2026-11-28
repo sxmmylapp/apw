@@ -46,6 +46,11 @@ install_job() {
 	<key>ThrottleInterval</key>
 	<integer>10</integer>
 "
+  # The save clicker exits within a second of its press; launchd's default 10 s throttle then holds the next
+  # `apw pw save`'s kickstart ~20 s, past that request's 20 s expiry. 1 s lets back-to-back saves run.
+  [[ $job == "$save_label" ]] && extra="	<key>ThrottleInterval</key>
+	<integer>1</integer>
+"
   cat > "$plist.new" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
