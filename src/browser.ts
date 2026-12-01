@@ -1,6 +1,6 @@
 import bridgeSource from "../ext/bridge.js" with { type: "text" };
 import { writeConfig } from "./config.ts";
-import { APWError, BROWSER_PROFILE_PATH, EXTENSION_PATH, Status } from "./const.ts";
+import { APWError, BROWSER_PROFILE_PATH, DATA_PATH, EXTENSION_PATH, Status } from "./const.ts";
 
 const HOME = Deno.env.get("HOME")!;
 const APPLE_MANIFEST = "/Library/Google/Chrome/NativeMessagingHosts/com.apple.passwordmanager.json";
@@ -77,6 +77,10 @@ function copyDirectory(source: string, target: string): void {
 }
 
 function extensionSource(): string | undefined {
+  // A saved copy under ~/.apw/extension-source/<version> first: the everyday browser may not carry the extension.
+  const saved = `${DATA_PATH}/extension-source`;
+  const savedVersion = directories(saved).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1);
+  if (savedVersion && exists(`${saved}/${savedVersion}/${BACKGROUND}`)) return `${saved}/${savedVersion}`;
   for (const { dataPath } of BROWSERS) {
     for (const profile of directories(dataPath)) {
       const base = `${dataPath}/${profile}/Extensions/${EXTENSION_ID}`;
